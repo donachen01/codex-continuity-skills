@@ -1,0 +1,4 @@
+interface:
+  display_name: "Handoff"
+  short_description: "Save and resume project recovery context"
+  default_prompt: "Use $handoff to save progress before pausing this project."

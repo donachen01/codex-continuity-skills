@@ -1,0 +1,10 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+
+# Project-local continuity state is private by default.
+.codex/
+
+# Evaluation outputs often contain local paths, agent transcripts, or account
+# metadata. Keep checked-in scenarios under tests/pressure-scenarios instead.
+docs/evaluations/

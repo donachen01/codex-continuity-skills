@@ -1,0 +1,4 @@
+interface:
+  display_name: "Backlog"
+  short_description: "Manage project continuity task queues"
+  default_prompt: "Use $backlog to show the next actionable project task."
