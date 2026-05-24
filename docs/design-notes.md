@@ -6,8 +6,8 @@
 
 It should create:
 
-- `.codex/handoff/current.md`
-- `.codex/handoff/archive/YYYY-MM-DD-HHMM-<slug>.md`
+- `.codex/交接/当前.md`
+- `.codex/交接/归档/YYYY-MM-DD-HHMM-<slug>.md`
 
 The snapshot should include:
 
@@ -31,7 +31,7 @@ not be a transcript.
 
 It should create and maintain:
 
-- `.codex/backlog/queue.json`
+- `.codex/待办/队列.json`
 
 The queue should contain only actionable tasks. Each item should have:
 

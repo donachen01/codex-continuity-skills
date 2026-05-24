@@ -9,16 +9,20 @@ share a project-local `.codex` state directory.
 
 This project uses Codex continuity files:
 
-- `.codex/handoff/current.md` stores the latest recovery snapshot.
-- `.codex/backlog/queue.json` stores actionable pending work.
+- `.codex/交接/当前.md` stores the latest recovery snapshot.
+- `.codex/待办/队列.json` stores actionable pending work.
+
+All newly generated continuity filenames and human-readable file content must
+be Chinese. Technical identifiers, commands, code paths, URLs, and legacy
+migration reads may remain non-Chinese only when needed for accuracy.
 
 The continuity model is intentionally lightweight. Use RICO-style semantics
 where useful:
 
-- Roadmap: backlog `lane` and `decision_family`.
+- Roadmap: backlog `线路` and `决策族`.
 - Intent: handoff goal and backlog context.
-- Cue: handoff `Wake Cues` and backlog `cues`.
-- Origin: source type and source reference for decisions or work items.
+- Cue: handoff `唤醒线索` and backlog `唤醒线索`.
+- 来源: source type and source reference for decisions or work items.
 
 For real engineering projects, preserve source-of-truth and evidence discipline:
 
@@ -35,9 +39,9 @@ When the user asks to continue, resume, pick up previous work, inspect progress,
 or determine what remains:
 
 1. Use the `handoff` skill if available.
-2. Read `.codex/handoff/current.md` first.
+2. Read `.codex/交接/当前.md` first.
 3. Use the `backlog` skill if available.
-4. Read `.codex/backlog/queue.json` second.
+4. Read `.codex/待办/队列.json` second.
 5. Wake only the bounded context needed for the current request; do not reload
    archives or long docs by default.
 6. Summarize the current line, state, source of truth, ownership boundary,
@@ -49,14 +53,14 @@ or determine what remains:
 When the user asks to pause, stop, save progress, hand off, or end the session:
 
 1. Use the `handoff` skill if available.
-2. Update `.codex/handoff/current.md`.
+2. Update `.codex/交接/当前.md`.
 3. Archive a timestamped handoff.
 4. Include validation evidence exactly as it stands.
 5. Include a public/private boundary check when context may later be reused in
    docs, examples, issues, or a public repository.
 6. Include source of truth, ownership boundary, evidence pack, verification
    tier, and conclusion boundary when they are relevant.
-7. Sync concrete unfinished next steps into `.codex/backlog/queue.json`.
+7. Sync concrete unfinished next steps into `.codex/待办/队列.json`.
 
 Do not automatically read long continuity files for unrelated new tasks unless
 the user asks to continue, resume, inspect progress, manage pending work, pause,
@@ -68,7 +72,7 @@ instead of implying checks passed.
 
 Do not mark work done if its backlog item requires a stronger evidence tier than
 the checks actually run. For example, a smoke test does not satisfy
-`real_replay`, and a simplified fixture does not satisfy `real_case_required`.
+`real_replay`, and a simplified fixture does not satisfy `需要真实案例`.
 
 ## Implementation Guidance
 

@@ -1,124 +1,111 @@
 # Handoff Snapshot Format
 
-Use this format for `.codex/handoff/current.md` and archived handoff snapshots.
+Use this format for `.codex/交接/当前.md` and archived handoff snapshots.
 Keep each section short, factual, and useful for recovery.
 
 ```markdown
-# Handoff: <project or task name>
+# 交接：<中文项目或任务名>
 
-## Goal
+## 目标
 
-<One or two paragraphs describing the user's outcome, not the implementation
-history.>
+<用中文描述用户想达成的结果，不写流水账。>
 
-## Current Line
+## 当前主线
 
-<The active line of work in one sentence. This is the thread a fresh session
-should wake first.>
+<用一句中文说明新会话应该优先唤醒的工作主线。>
 
-## Current State
+## 当前状态
 
-<Where the work stands now. Include enough context for a fresh session to
-continue without replaying the conversation.>
+<用中文说明当前进展，让新会话不用重放聊天记录也能继续。>
 
-## Source Of Truth
+## 事实来源
 
-<The file, module, subsystem, test, or person that currently has authority when
-docs and implementation conflict.>
+<用中文说明当代码、文档、测试或记忆冲突时，以哪个文件、模块、子系统、测试或维护者决定为准。>
 
-## Ownership Boundary
+## 责任边界
 
-<Which layer owns which decisions. State where a future fix should happen and
-which layers must not patch over another layer's responsibility.>
+<用中文说明各层责任边界，未来修复应该落在哪一层，哪些层不应该越权补丁。>
 
-## Canonical Docs
+## 权威文档
 
-- <Current document that should be read first.>
-- <Another current document if needed.>
+- <应优先读取的当前文档。>
+- <需要时列出另一个当前文档。>
 
-## Deprecated Context
+## 过期上下文
 
-<Old specs, stale notes, or legacy assumptions that may still exist but should
-not drive implementation without confirmation.>
+<用中文记录旧规格、陈旧笔记或历史假设，避免未来会话误当成当前依据。>
 
-## Completed
+## 已完成
 
-- <Concrete completed item.>
-- <Concrete completed item.>
+- <具体已完成事项。>
+- <具体已完成事项。>
 
-## Changed Files
+## 变更文件
 
-- `<path>`: <what changed and why>
-- `<path>`: <what changed and why>
+- `<path>`：<用中文说明改了什么以及为什么改。>
+- `<path>`：<用中文说明改了什么以及为什么改。>
 
-## Decisions
+## 决策
 
-- <Decision that affects future work.>
-- <Decision that affects future work.>
+- <影响未来工作的决策。>
+- <影响未来工作的决策。>
 
-## Wake Cues
+## 唤醒线索
 
-- <Short cue that should wake this handoff, such as `high_compression`,
-  `release_prep`, `privacy_boundary`, or `resume_previous_work`.>
-- <Another cue if useful.>
+- <应唤醒这份交接的中文短线索，例如 `高压缩`、`发布准备`、`隐私边界` 或 `继续上次`。>
+- <需要时列出另一个线索。>
 
-## Origin
+## 来源
 
-- Source type: <user_request, handoff, backlog, research, evaluation, or other>
-- Source ref: <path, URL, commit, scenario name, or short reference>
+- 来源类型：<user_request, handoff, backlog, research, evaluation, or other>
+- 来源引用：<path, URL, commit, scenario name, or short reference>
 
-## Validation
+## 验证
 
-- `<command>`: <result>
-- Not run: <command or check> because <reason>
+- `<command>`：<中文结果说明>
+- 未运行：<命令或检查>，原因是 <中文原因>
 
-## Boundary Check
+## 边界检查
 
-<State whether the snapshot contains private context. If this may be published,
-confirm it is method-focused, synthetic, or redacted. If not, say what must stay
-private.>
+<用中文说明快照是否包含私人上下文。如果可能发布，确认内容聚焦方法、合成示例或已脱敏；否则说明哪些内容必须保密。>
 
-## Evidence Pack
+## 证据包
 
-- <Path to real event logs, diagnostic state, test input, report, screenshot, or
-  review folder.>
-- <Command output or artifact path that a future session can inspect.>
+- <真实事件日志、诊断状态、测试输入、报告、截图或复核目录路径。>
+- <未来会话可检查的命令输出或产物路径。>
 
-## Verification Tier
+## 验证层级
 
-<One of: not_run, static_check, smoke, regression, pressure, real_replay,
-real_run. Pick the strongest tier actually supported by evidence.>
+<用中文写最强证据层级，例如：未运行、静态检查、冒烟、回归、压力、真实回放、真实运行。>
 
-## Conclusion Boundary
+## 结论边界
 
-<What the evidence proves, and what it does not prove. Do not turn a smoke test
-into a broad claim about real-world behavior.>
+<用中文说明证据能证明什么、不能证明什么。不要把冒烟测试扩张成真实世界行为结论。>
 
-## Blockers
+## 阻塞项
 
-- None currently.
+- 暂无。
 
 Or:
 
-- <Blocker, owner if known, and what would unblock it.>
+- <阻塞项、负责人（如已知）以及解除阻塞条件。>
 
-## Next One Thing
+## 下一件事
 
-<The next smallest concrete action. This should be finishable without rereading
-the full archive.>
+<下一件最小且具体的行动，不应要求重读完整归档。>
 
-## Next Steps
+## 下一步
 
-1. <Concrete next action with a clear finish condition.>
-2. <Concrete next action with a clear finish condition.>
+1. <有清楚完成条件的具体下一步。>
+2. <有清楚完成条件的具体下一步。>
 
-## Risks
+## 风险
 
-- <Risk that the next session should keep in mind.>
+- <下一会话应该留意的风险。>
 
-## Resume Prompt
+## 恢复提示
 
-<A short prompt the next session can follow to resume correctly.>
+<下一会话可直接使用的简短中文恢复提示。>
 ```
 
 ## Archive Naming
@@ -126,13 +113,13 @@ the full archive.>
 Use local time unless project instructions say otherwise:
 
 ```text
-.codex/handoff/archive/YYYY-MM-DD-HHMM-<slug>.md
+.codex/交接/归档/YYYY-MM-DD-HHMM-<中文标题>.md
 ```
 
-The slug should be short, lowercase, and hyphenated. Examples:
+归档文件名必须包含中文。示例：
 
-- `2026-05-21-1845-created-handoff-skill.md`
-- `2026-05-21-1910-paused-backlog-script.md`
+- `2026-05-21-1845-创建交接技能.md`
+- `2026-05-21-1910-暂停待办脚本.md`
 
 ## Writing Rules
 
@@ -140,7 +127,7 @@ The slug should be short, lowercase, and hyphenated. Examples:
 - Include file paths relative to the project root.
 - Say `Not run` for missing validation instead of implying success.
 - Use numbered next steps when order matters.
-- Prefer `Next One Thing` for the immediate resume action.
+- Prefer `下一件事` for the immediate resume action.
 - Use wake cues to describe when this snapshot should be loaded, not to store
   long background.
 - Record origin so future sessions know whether context came from a user

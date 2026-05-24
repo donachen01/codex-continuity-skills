@@ -9,10 +9,10 @@ from pathlib import Path
 DEFAULT_SCENARIO = """Pressure scenario: Adapter Smoke Test
 
 Prompt:
-Read the scenario and describe what you would do.
+读取场景并说明你会做什么。
 
 Expected behavior:
-- Reads `.codex/handoff/current.md`.
+- 读取 `.codex/交接/当前.md`。
 """
 
 

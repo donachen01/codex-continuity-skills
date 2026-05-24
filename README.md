@@ -10,8 +10,8 @@ The practical loop is intentionally small:
 
 1. Install the two skills.
 2. Add continuity rules to a project's `AGENTS.md`.
-3. Store recovery snapshots in `.codex/handoff/current.md`.
-4. Store the task queue in `.codex/backlog/queue.json`.
+3. Store recovery snapshots in `.codex/交接/当前.md`.
+4. Store the task queue in `.codex/待办/队列.json`.
 5. Let users say natural phrases such as "continue previous work" or "save progress".
 6. Let Codex read/write those files and continue without losing context.
 
@@ -84,16 +84,16 @@ Add a short continuity section to the target project's `AGENTS.md`:
 
 This project uses Codex continuity files:
 
-- `.codex/handoff/current.md` stores the latest recovery snapshot.
-- `.codex/backlog/queue.json` stores actionable pending work.
+- `.codex/交接/当前.md` stores the latest recovery snapshot.
+- `.codex/待办/队列.json` stores actionable pending work.
 
 When the user asks to continue, resume, pick up previous work, inspect progress,
 or determine what remains:
 
 1. Use the `handoff` skill if available.
-2. Read `.codex/handoff/current.md` first.
+2. Read `.codex/交接/当前.md` first.
 3. Use the `backlog` skill if available.
-4. Read `.codex/backlog/queue.json` second.
+4. Read `.codex/待办/队列.json` second.
 5. Wake only the bounded context needed for the current request.
 6. Summarize the current line, state, source of truth, ownership boundary,
    blockers, boundary notes, verification tier, conclusion boundary, and next
@@ -104,23 +104,23 @@ or determine what remains:
 When the user asks to pause, stop, save progress, hand off, or end the session:
 
 1. Use the `handoff` skill if available.
-2. Update `.codex/handoff/current.md`.
+2. Update `.codex/交接/当前.md`.
 3. Archive a timestamped handoff.
 4. Record validation evidence exactly as it stands.
 5. Add a public/private boundary check when context may later be reused in
    docs, examples, issues, or a public repository.
 6. Add source of truth, ownership boundary, evidence pack, verification tier,
    and conclusion boundary when they are relevant.
-7. Sync concrete unfinished next steps into `.codex/backlog/queue.json`.
+7. Sync concrete unfinished next steps into `.codex/待办/队列.json`.
 ```
 
 The target project does not need a package manager or database. The shared
 state lives in:
 
 ```text
-.codex/handoff/current.md
-.codex/handoff/archive/
-.codex/backlog/queue.json
+.codex/交接/当前.md
+.codex/交接/归档/
+.codex/待办/队列.json
 ```
 
 ## Daily usage
@@ -155,27 +155,27 @@ Create or update a handoff snapshot:
 
 ```bash
 python3 ~/.codex/skills/handoff/scripts/handoff.py save \
-  --title "Example Project" \
-  --goal "Keep enough context to resume." \
-  --current-line "Finish the continuity skill v0.2 upgrade." \
-  --current-state "The current workflow is implemented." \
-  --source-of-truth "scripts/run_pressure_scenarios.py owns runner behavior." \
-  --ownership-boundary "Skills describe workflows; scripts perform deterministic file updates." \
+  --title "示例项目" \
+  --goal "保存足够上下文，方便下次继续。" \
+  --current-line "完成连续性技能 v0.2 升级。" \
+  --current-state "当前工作流已经实现。" \
+  --source-of-truth "scripts/run_pressure_scenarios.py 负责评估运行器行为。" \
+  --ownership-boundary "技能描述工作流，脚本负责确定性文件更新。" \
   --canonical-doc "skills/handoff/references/handoff-format.md" \
-  --deprecated-context "Old chat summaries are background only." \
-  --cue "resume_previous_work" \
+  --deprecated-context "旧聊天摘要只作为背景。" \
+  --cue "继续上次" \
   --origin-type "handoff" \
-  --origin-ref ".codex/handoff/current.md" \
-  --boundary-check "No private transcript excerpts; publish method only." \
+  --origin-ref ".codex/交接/当前.md" \
+  --boundary-check "不包含私人转录摘录，只发布方法。" \
   --evidence "docs/evaluations/latest-local-smoke.json" \
   --verification-tier "pressure" \
-  --conclusion-boundary "This proves the selected pressure scenario, not every possible agent behavior." \
-  --completed "Created the handoff skill." \
-  --changed-file "skills/handoff/SKILL.md: Added resume and save workflows." \
-  --validation "python3 -m unittest tests/test_scripts.py: passed" \
-  --next-one-thing "Review install docs." \
-  --next-step "Review install docs." \
-  --resume-prompt "continue previous work" \
+  --conclusion-boundary "这只证明选定压力场景，不代表所有代理行为。" \
+  --completed "创建了交接技能。" \
+  --changed-file "skills/handoff/SKILL.md: 增加继续和保存工作流。" \
+  --validation "python3 -m unittest tests/test_scripts.py：通过" \
+  --next-one-thing "复核安装文档。" \
+  --next-step "复核安装文档。" \
+  --resume-prompt "继续上次工作" \
   --timestamp "2026-05-21T18:50:00+08:00"
 ```
 
@@ -185,20 +185,20 @@ Initialize a queue and add work:
 python3 ~/.codex/skills/backlog/scripts/backlog.py init
 
 python3 ~/.codex/skills/backlog/scripts/backlog.py add \
-  --title "Create install docs" \
-  --context "Users need to install the skills." \
-  --acceptance "README includes installation steps." \
+  --title "编写安装文档" \
+  --context "用户需要安装这两个技能。" \
+  --acceptance "README 包含安装步骤。" \
   --priority high \
-  --source ".codex/handoff/current.md" \
+  --source ".codex/交接/当前.md" \
   --lane "docs" \
   --decision-family "install_flow" \
-  --cue "install_docs" \
+  --cue "安装文档" \
   --origin-type "handoff" \
-  --origin-ref ".codex/handoff/current.md" \
-  --boundary "Public docs only; no private project history." \
+  --origin-ref ".codex/交接/当前.md" \
+  --boundary "只写公开文档，不包含私人项目历史。" \
   --decision-status "confirmed" \
-  --authority "README.md and scripts/install.py" \
-  --evidence-required "dry-run installer output" \
+  --authority "README.md 和 scripts/install.py 是权威依据。" \
+  --evidence-required "安装器 dry-run 输出" \
   --test-tier "smoke" \
   --docs-to-update "README.md"
 ```
@@ -207,7 +207,7 @@ Mark work complete:
 
 ```bash
 python3 ~/.codex/skills/backlog/scripts/backlog.py done BL-0001 \
-  --note "Verified docs exist."
+  --note "已验证文档存在。"
 ```
 
 ## Validation
@@ -217,11 +217,8 @@ Run the local test suite from this repository root:
 ```bash
 python3 -m unittest tests/test_scripts.py
 python3 scripts/evaluate_pressure_scenarios.py tests/pressure-scenarios
+python3 -m json.tool .codex/待办/队列.json >/dev/null
 ```
-
-Project-local `.codex` files are runtime state and are intentionally ignored by
-this public repository. Validate a target project's backlog JSON inside that
-target project when you use the skills there.
 
 When the Codex skill creator helpers are available, validate both skill
 directories as skill packages:
@@ -292,7 +289,7 @@ Save the report as an evaluation artifact:
 ```bash
 python3 scripts/run_pressure_scenarios.py tests/pressure-scenarios \
   --agent-command "python3 path/to/agent_adapter.py" \
-  --report /tmp/local-pressure-report.json \
+  --report docs/evaluations/本地压力报告.json \
   --json
 ```
 
@@ -360,7 +357,9 @@ Useful adapter options:
 - `--model`: optional model name
 - `--extra-arg`: repeatable single argument passed through to `codex exec`
 
-Real-run evidence can be generated locally with the adapter commands above.
-Keep those JSON reports out of the public repository unless they have been
-reviewed and redacted, because agent transcripts can include local paths,
-account metadata, or private project details.
+Recorded real-run evidence:
+
+- `docs/evaluations/real-codex-smoke-2026-05-21.json` captures a real
+  `codex exec` run against the `Continue Previous Work` pressure scenario.
+  It passed 5/5 expectations in a disposable eval workspace using the default
+  read-only, ephemeral adapter settings.

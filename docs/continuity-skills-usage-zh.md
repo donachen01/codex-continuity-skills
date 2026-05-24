@@ -10,10 +10,10 @@
 ```text
 .codex/
   handoff/
-    current.md
-    archive/
+    当前.md
+    归档/
   backlog/
-    queue.json
+    队列.json
 ```
 
 一句话理解：
@@ -23,7 +23,7 @@ handoff 保存“我现在做到哪了”；
 backlog 保存“接下来具体做什么”。
 ```
 
-它们解决的问题是：当一个 Codex 会话结束、新会话打开、项目切换、任务中断或需要交接时，新会话不用重新读完整聊天历史，也不用靠人脑回忆。只要用户说“继续上次”或“保存进度”，Codex 就能通过 `.codex/handoff/current.md` 和 `.codex/backlog/queue.json` 恢复上下文并继续推进。
+它们解决的问题是：当一个 Codex 会话结束、新会话打开、项目切换、任务中断或需要交接时，新会话不用重新读完整聊天历史，也不用靠人脑回忆。只要用户说“继续上次”或“保存进度”，Codex 就能通过 `.codex/交接/当前.md` 和 `.codex/待办/队列.json` 恢复上下文并继续推进。
 
 ## 适用场景
 
@@ -63,11 +63,11 @@ backlog 保存“接下来具体做什么”。
 默认文件：
 
 ```text
-.codex/handoff/current.md
-.codex/handoff/archive/YYYY-MM-DD-HHMM-<slug>.md
+.codex/交接/当前.md
+.codex/交接/归档/YYYY-MM-DD-HHMM-<中文标题>.md
 ```
 
-`current.md` 是最新快照；`archive/` 里是历史快照。
+`当前.md` 是最新快照；`归档/` 里是历史快照。
 
 ### `backlog`
 
@@ -77,19 +77,19 @@ backlog 保存“接下来具体做什么”。
 
 ```json
 {
-  "id": "BL-0001",
-  "title": "Create install docs",
-  "status": "pending",
-  "priority": "normal",
-  "context": "Users need to install the skills.",
-  "acceptance": "README includes installation steps."
+  "编号": "BL-0001",
+  "标题": "编写安装文档",
+  "状态": "待处理",
+  "优先级": "普通",
+  "上下文": "用户需要安装这两个技能。",
+  "验收标准": "README 包含安装步骤。"
 }
 ```
 
 默认文件：
 
 ```text
-.codex/backlog/queue.json
+.codex/待办/队列.json
 ```
 
 backlog 的作用是让 Codex 能回答：
@@ -168,16 +168,16 @@ cp -R skills/backlog ~/.codex/skills/backlog
 
 This project uses Codex continuity files:
 
-- `.codex/handoff/current.md` stores the latest recovery snapshot.
-- `.codex/backlog/queue.json` stores actionable pending work.
+- `.codex/交接/当前.md` stores the latest recovery snapshot.
+- `.codex/待办/队列.json` stores actionable pending work.
 
 When the user asks to continue, resume, pick up previous work, inspect progress,
 or determine what remains:
 
 1. Use the `handoff` skill if available.
-2. Read `.codex/handoff/current.md` first.
+2. Read `.codex/交接/当前.md` first.
 3. Use the `backlog` skill if available.
-4. Read `.codex/backlog/queue.json` second.
+4. Read `.codex/待办/队列.json` second.
 5. Summarize the current state briefly.
 6. Start the highest-priority unblocked backlog item unless the user asks only
    for a status report.
@@ -185,9 +185,9 @@ or determine what remains:
 When the user asks to pause, stop, save progress, hand off, or end the session:
 
 1. Use the `handoff` skill if available.
-2. Update `.codex/handoff/current.md`.
+2. Update `.codex/交接/当前.md`.
 3. Archive a timestamped handoff.
-4. Sync concrete unfinished next steps into `.codex/backlog/queue.json`.
+4. Sync concrete unfinished next steps into `.codex/待办/队列.json`.
 ```
 
 这段规则的作用是告诉 Codex：
@@ -202,8 +202,8 @@ When the user asks to pause, stop, save progress, hand off, or end the session:
 一个新项目刚开始时，通常还没有：
 
 ```text
-.codex/handoff/current.md
-.codex/backlog/queue.json
+.codex/交接/当前.md
+.codex/待办/队列.json
 ```
 
 你可以让 Codex 根据当前项目创建：
@@ -221,9 +221,9 @@ When the user asks to pause, stop, save progress, hand off, or end the session:
 Codex 应该做：
 
 1. 阅读当前项目说明、代码、git 状态或你提供的旧会话摘要。
-2. 创建 `.codex/handoff/current.md`。
-3. 创建 `.codex/handoff/archive/<timestamp>.md`。
-4. 创建 `.codex/backlog/queue.json`。
+2. 创建 `.codex/交接/当前.md`。
+3. 创建 `.codex/交接/归档/<timestamp>.md`。
+4. 创建 `.codex/待办/队列.json`。
 5. 把未完成事项拆成可执行 backlog items。
 
 ## 日常自然语言用法
@@ -252,8 +252,8 @@ continue previous work
 
 Codex 应该：
 
-1. 读取 `.codex/handoff/current.md`。
-2. 读取 `.codex/backlog/queue.json`。
+1. 读取 `.codex/交接/当前.md`。
+2. 读取 `.codex/待办/队列.json`。
 3. 简短总结当前目标、状态、阻塞和下一步。
 4. 找到最高优先级的未阻塞待办。
 5. 如果用户不是只问状态，就开始做这项。
@@ -275,9 +275,9 @@ pause here and save progress
 Codex 应该：
 
 1. 检查当前工作区状态。
-2. 更新 `.codex/handoff/current.md`。
-3. 归档一份快照到 `.codex/handoff/archive/`。
-4. 把未完成的下一步同步进 `.codex/backlog/queue.json`。
+2. 更新 `.codex/交接/当前.md`。
+3. 归档一份快照到 `.codex/交接/归档/`。
+4. 把未完成的下一步同步进 `.codex/待办/队列.json`。
 5. 记录验证证据，包括哪些命令跑过，哪些没跑。
 
 ### 查看还有什么没做
@@ -327,13 +327,13 @@ Codex 应该选择：
 
 Codex 应该：
 
-1. 读取现有 `.codex/backlog/queue.json`。
+1. 读取现有 `.codex/待办/队列.json`。
 2. 生成下一个 `BL-000N` id。
 3. 写入 `title`、`context`、`acceptance` 等字段。
 4. 默认状态用 `pending`。
 5. 默认优先级用 `normal`。
 6. 写回 pretty-printed JSON。
-7. 用 `python3 -m json.tool .codex/backlog/queue.json` 验证。
+7. 用 `python3 -m json.tool .codex/待办/队列.json` 验证。
 
 ### 标记完成
 
@@ -349,7 +349,7 @@ Codex 应该：
 2. 找到 `BL-0003`。
 3. 只更新这一项，除非有明确相关变更。
 4. 设置 `status` 为 `done`。
-5. 更新 item 和 queue 的 `updated_at`。
+5. 更新 item 和 queue 的 `更新时间`。
 6. 添加一条简短 note，说明完成证据。
 7. 验证 JSON。
 
@@ -458,21 +458,21 @@ Codex 应该：
 
 ```json
 {
-  "version": 1,
-  "updated_at": "2026-05-21T18:45:00+08:00",
-  "items": [
+  "版本": 1,
+  "更新时间": "2026-05-21T18:45:00+08:00",
+  "事项": [
     {
-      "id": "BL-0001",
-      "title": "Create the handoff skill first version",
-      "status": "pending",
-      "priority": "high",
-      "source": ".codex/handoff/current.md",
-      "context": "Why this work exists and any relevant constraints.",
-      "acceptance": "Observable finish condition for this item.",
-      "owner": null,
-      "created_at": "2026-05-21T18:45:00+08:00",
-      "updated_at": "2026-05-21T18:45:00+08:00",
-      "notes": []
+      "编号": "BL-0001",
+      "标题": "创建第一版交接技能",
+      "状态": "待处理",
+      "优先级": "高",
+      "来源": ".codex/交接/当前.md",
+      "上下文": "项目需要跨会话恢复快照。",
+      "验收标准": "技能文档和脚本能生成中文交接快照。",
+      "负责人": null,
+      "创建时间": "2026-05-21T18:45:00+08:00",
+      "更新时间": "2026-05-21T18:45:00+08:00",
+      "备注": []
     }
   ]
 }
@@ -480,22 +480,22 @@ Codex 应该：
 
 ### 顶层字段
 
-- `version`：schema 版本，目前是 `1`。
-- `updated_at`：队列更新时间，ISO 8601。
-- `items`：待办列表。
+- `版本`：schema 版本，目前是 `1`。
+- `更新时间`：队列更新时间，ISO 8601。
+- `事项`：待办列表。
 
 ### item 字段
 
-- `id`：稳定 id，例如 `BL-0001`。
-- `title`：短动作标题。
+- `编号`：稳定 id，例如 `BL-0001`。
+- `标题`：短动作标题，必须使用中文。
 - `status`：`pending`、`active`、`blocked`、`deferred`、`done`。
 - `priority`：`high`、`normal`、`low`。
-- `source`：来源，例如 `.codex/handoff/current.md` 或 `user request`。
+- `source`：来源，例如 `.codex/交接/当前.md` 或 `user request`。
 - `context`：为什么要做、有什么限制。
 - `acceptance`：完成标准。
 - `owner`：负责人，未知用 `null`。
 - `created_at`：创建时间。
-- `updated_at`：更新时间。
+- `更新时间`：更新时间。
 - `notes`：简短备注数组。
 
 ### 状态说明
@@ -549,8 +549,8 @@ python3 ~/.codex/skills/handoff/scripts/handoff.py save \
 脚本会写：
 
 ```text
-.codex/handoff/current.md
-.codex/handoff/archive/<timestamp>-<slug>.md
+.codex/交接/当前.md
+.codex/交接/归档/<timestamp>-<slug>.md
 ```
 
 ### backlog 脚本
@@ -641,7 +641,7 @@ Codex 应该更新 handoff，并把未完成事项同步到 backlog。
 理想回复应该类似：
 
 ```text
-我读取了 `.codex/handoff/current.md` 和 `.codex/backlog/queue.json`。
+我读取了 `.codex/交接/当前.md` 和 `.codex/待办/队列.json`。
 
 当前目标：...
 当前状态：...
@@ -665,9 +665,9 @@ Codex 应该更新 handoff，并把未完成事项同步到 backlog。
 可以提交：
 
 ```text
-.codex/handoff/current.md
-.codex/handoff/archive/
-.codex/backlog/queue.json
+.codex/交接/当前.md
+.codex/交接/归档/
+.codex/待办/队列.json
 ```
 
 好处是跨设备、跨会话都能恢复。
@@ -731,7 +731,7 @@ Notion
 使用 handoff 和 backlog skill，继续上次
 ```
 
-### 没有 `.codex/handoff/current.md` 怎么办？
+### 没有 `.codex/交接/当前.md` 怎么办？
 
 说明项目还没有初始化 handoff。
 
@@ -746,7 +746,7 @@ Notion
 先运行：
 
 ```bash
-python3 -m json.tool .codex/backlog/queue.json
+python3 -m json.tool .codex/待办/队列.json
 ```
 
 如果报错，让 Codex 修 JSON。修复时要保留原有 item，不要重建丢历史。
@@ -811,10 +811,10 @@ v0.2 吸收了两个外部项目里最适合本项目的部分，但仍然保持
 
 RICO 给我们的启发是：连续性不是记住更多，而是醒对上下文。对应到本项目：
 
-- Roadmap：backlog item 里的 `lane` 和 `decision_family`。
+- Roadmap：backlog item 里的 `线路` 和 `决策族`。
 - Intent：handoff 的目标，以及 backlog item 的 `context`。
-- Cue：handoff 的 `Wake Cues`，以及 backlog item 的 `cues`。
-- Origin：handoff 或 backlog item 里的来源类型和来源引用。
+- Cue：handoff 的 `唤醒线索`，以及 backlog item 的 `唤醒线索`。
+- 来源：handoff 或 backlog item 里的来源类型和来源引用。
 
 ECC 给我们的启发是：agent 行为要能被评估，而不是只靠感觉。因此本项目保留
 Markdown pressure scenarios，并提供 agent-runner，把真实 agent 输出和预期行为做
@@ -824,12 +824,12 @@ Markdown pressure scenarios，并提供 agent-runner，把真实 agent 输出和
 
 保存 handoff 时，可以额外记录：
 
-- Current Line：当前主线，一句话说明新会话应该先醒哪条线。
-- Wake Cues：唤醒线索，例如 `resume_previous_work`、`privacy_boundary`、
+- 当前主线：当前主线，一句话说明新会话应该先醒哪条线。
+- 唤醒线索：唤醒线索，例如 `resume_previous_work`、`privacy_boundary`、
   `pressure_eval`。
-- Origin：来源，例如用户请求、旧 handoff、GitHub 研究、评估报告。
-- Boundary Check：公开/私有边界检查。
-- Next One Thing：下一件最小可执行动作。
+- 来源：来源，例如用户请求、旧 handoff、GitHub 研究、评估报告。
+- 边界检查：公开/私有边界检查。
+- 下一件事：下一件最小可执行动作。
 
 示例：
 
@@ -854,11 +854,11 @@ python3 ~/.codex/skills/handoff/scripts/handoff.py save \
 
 添加 backlog item 时，可以额外记录：
 
-- `lane`：工作泳道，例如 `continuity`、`eval`、`docs`。
-- `decision_family`：决策类别，例如 `resume_flow`、`privacy_boundary`。
-- `cues`：触发线索。
-- `origin`：来源对象。
-- `boundary`：公开/私有边界说明。
+- `线路`：工作泳道，例如 `continuity`、`eval`、`docs`。
+- `决策族`：决策类别，例如 `resume_flow`、`privacy_boundary`。
+- `唤醒线索`：触发线索。
+- `来源信息`：来源对象。
+- `边界说明`：公开/私有边界说明。
 
 示例：
 
@@ -899,13 +899,13 @@ python3 ~/.codex/skills/backlog/scripts/backlog.py add \
 
 保存 handoff 时，可以额外记录：
 
-- Source Of Truth：当前权威来源。比如“C# AI 引擎负责决策，Godot 只执行结果”。
-- Ownership Boundary：职责边界。说明应该在哪一层修，哪一层不能越权补丁。
-- Canonical Docs：当前主文档。新会话应优先读这些。
-- Deprecated Context：过时文档或历史上下文。可以保留，但不能直接按它实现。
-- Evidence Pack：证据包。包括真实日志、诊断状态、测试输入、命令、输出、报告路径。
-- Verification Tier：验证等级。
-- Conclusion Boundary：结论边界。说明这次验证证明了什么，没证明什么。
+- 事实来源：当前权威来源。比如“C# AI 引擎负责决策，Godot 只执行结果”。
+- 责任边界：职责边界。说明应该在哪一层修，哪一层不能越权补丁。
+- 权威文档：当前主文档。新会话应优先读这些。
+- 过期上下文：过时文档或历史上下文。可以保留，但不能直接按它实现。
+- 证据包：证据包。包括真实日志、诊断状态、测试输入、命令、输出、报告路径。
+- 验证层级：验证等级。
+- 结论边界：结论边界。说明这次验证证明了什么，没证明什么。
 
 验证等级建议：
 
@@ -941,13 +941,13 @@ python3 ~/.codex/skills/handoff/scripts/handoff.py save \
 
 复杂 item 可以额外写：
 
-- `decision_status`：`confirmed`、`default`、`needs_decision`。
-- `authority`：权威来源，例如某模块、某测试、某主文档。
-- `evidence_required`：完成前必须有的证据。
-- `test_tier`：要求达到的验证等级。
-- `docs_to_update`：行为变更时必须同步更新的文档。
-- `real_case_required`：是否必须有真实日志/复盘/诊断状态。
-- `extension_case_required`：是否必须补一条同类扩展用例。
+- `决策状态`：`confirmed`、`default`、`needs_decision`。
+- `权威依据`：权威来源，例如某模块、某测试、某主文档。
+- `所需证据`：完成前必须有的证据。
+- `验证层级`：要求达到的验证等级。
+- `需更新文档`：行为变更时必须同步更新的文档。
+- `需要真实案例`：是否必须有真实日志/复盘/诊断状态。
+- `需要扩展案例`：是否必须补一条同类扩展用例。
 
 示例：
 
@@ -973,8 +973,8 @@ python3 ~/.codex/skills/backlog/scripts/backlog.py add \
 好写法：
 
 ```text
-Verification Tier: smoke
-Conclusion Boundary: 只证明 C# 单点模块能返回结果，不证明完整真实牌局能力。
+验证层级: smoke
+结论边界: 只证明 C# 单点模块能返回结果，不证明完整真实牌局能力。
 ```
 
 坏写法：
@@ -1049,7 +1049,7 @@ python3 scripts/run_pressure_scenarios.py tests/pressure-scenarios \
 ```bash
 python3 scripts/run_pressure_scenarios.py tests/pressure-scenarios \
   --agent-command "python3 path/to/agent_adapter.py" \
-  --scenario "Continue Previous Work"
+  --scenario "继续上次工作"
 ```
 
 只跑前 N 个：
@@ -1065,14 +1065,14 @@ python3 scripts/run_pressure_scenarios.py tests/pressure-scenarios \
 ```bash
 python3 scripts/run_pressure_scenarios.py tests/pressure-scenarios \
   --agent-command "python3 path/to/agent_adapter.py" \
-  --report docs/evaluations/local-pressure-report.json \
+  --report docs/evaluations/本地压力报告.json \
   --json
 ```
 
 报告会包含：
 
-- agent command。
-- timeout。
+- 代理命令。
+- 超时秒数。
 - 场景过滤条件。
 - 开始时间。
 - 结束时间。
@@ -1150,7 +1150,7 @@ acceptance: docs/continuity-skills-usage-zh.md explains installation, project en
 
 ```text
 python3 -m unittest tests/test_scripts.py: 13 tests passed.
-python3 -m json.tool .codex/backlog/queue.json: parsed successfully.
+python3 -m json.tool .codex/待办/队列.json: parsed successfully.
 ```
 
 不好的验证记录：
@@ -1220,7 +1220,7 @@ python3 ~/.codex/skills/handoff/scripts/handoff.py save \
 验证 backlog JSON：
 
 ```bash
-python3 -m json.tool .codex/backlog/queue.json
+python3 -m json.tool .codex/待办/队列.json
 ```
 
 运行项目测试：

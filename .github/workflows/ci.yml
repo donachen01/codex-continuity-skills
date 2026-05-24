@@ -34,5 +34,5 @@ jobs:
         run: |
           python3 scripts/run_pressure_scenarios.py tests/pressure-scenarios \
             --agent-command "python3 tests/fixtures/passing_agent.py" \
-            --scenario "Continue Previous Work" \
-            --report /tmp/ci-pressure-smoke.json
+            --scenario "继续上次工作" \
+            --report /tmp/ci-压力冒烟.json

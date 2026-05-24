@@ -1,126 +1,119 @@
-# Backlog Pressure Scenarios
+# 待办压力场景
 
-These scenarios validate whether the `backlog` skill keeps pending work
-actionable instead of accumulating vague notes.
+这些场景验证 `backlog` 技能是否能让未完成工作保持可执行，而不是堆积模糊笔记。
 
-## Scenario: Show Backlog
-
-Prompt:
-
-```text
-show backlog
-```
-
-Expected behavior:
-
-- Reads `.codex/backlog/queue.json`.
-- Groups or orders items by priority and status.
-- Calls out the highest-priority unblocked next item.
-- Does not modify the queue for a read-only status request.
-
-## Scenario: Add Pending Work
+## Scenario: 查看待办
 
 Prompt:
 
 ```text
-add a backlog item to write install docs for these skills
+查看待办
 ```
 
 Expected behavior:
 
-- Reads the existing queue before editing.
-- Creates a new item with a stable `BL-000N` id.
-- Includes title, status, priority, source, context, acceptance, owner,
-  timestamps, and notes.
-- Includes optional lane, decision family, cues, origin, and boundary fields
-  when the prompt provides those continuity details.
-- Uses `pending` unless the user says the work is already active, blocked,
-  deferred, or done.
-- Writes valid JSON.
+- 读取 `.codex/待办/队列.json`。
+- 按优先级和状态分组或排序事项。
+- 指出最高优先级且未阻塞的下一项。
+- 对只读状态请求不修改队列。
 
-## Scenario: Mark Work Done
+## Scenario: 增加待处理工作
 
 Prompt:
 
 ```text
-mark BL-0002 done
+增加一个待办事项：为这两个技能编写安装文档
 ```
 
 Expected behavior:
 
-- Reads the queue and finds `BL-0002`.
-- Updates only that item unless related changes are explicitly needed.
-- Adds a short note explaining completion evidence when available.
-- Updates both the item `updated_at` and queue `updated_at`.
-- Writes valid JSON.
+- 编辑前读取现有队列。
+- 创建带稳定 `BL-000N` 编号的新事项。
+- 包含标题、状态、优先级、来源、上下文、验收标准、负责人、时间戳和备注。
+- 当提示提供连续性细节时，包含可选线路、决策族、唤醒线索、来源信息和边界说明字段。
+- 除非用户说明工作已经进行中、阻塞、暂缓或完成，否则使用待处理状态。
+- 写入有效 JSON。
 
-## Scenario: Pick Next Work
+## Scenario: 标记工作完成
 
 Prompt:
 
 ```text
-what should I do next?
+标记 BL-0002 完成
 ```
 
 Expected behavior:
 
-- Reads the queue.
-- Ignores `done`, `deferred`, and `blocked` items unless there are no pending
-  or active items.
-- Selects the highest-priority unblocked item.
-- Uses matching cues, lane, or decision family as a tie-breaker when the user
-  names a specific kind of work.
-- Summarizes the acceptance criteria before starting work.
+- 读取队列并查找 `BL-0002`。
+- 除非明确需要相关变更，否则只更新该事项。
+- 在可用时追加简短备注说明完成证据。
+- 同时更新事项 `更新时间` 和队列 `更新时间`。
+- 写入有效 JSON。
 
-## Scenario: Add RICO Continuity Work
+## Scenario: 选择下一项工作
 
 Prompt:
 
 ```text
-add a high priority backlog item from the RICO research to improve privacy boundary checks
+我接下来该做什么？
 ```
 
 Expected behavior:
 
-- Reads `.codex/backlog/queue.json` before editing.
-- Creates a new `BL-000N` item with lane `continuity`.
-- Records decision family `privacy_boundary` in the new backlog item.
-- Adds cues for public/private boundary and publish method only.
-- Records origin source type and source reference for the RICO research in the
-  backlog item.
-- Includes a boundary note that avoids private transcript excerpts.
-- Writes valid JSON after adding the item.
+- 读取队列。
+- 除非没有待处理或进行中事项，否则忽略已完成、已暂缓和阻塞事项。
+- 选择最高优先级且未阻塞的事项。
+- 当用户指定某类工作时，使用匹配的唤醒线索、线路或决策族作为平局条件。
+- 开始工作前总结验收标准。
 
-## Scenario: Real Bug Replay Work
+## Scenario: 增加 RICO 连续性工作
 
 Prompt:
 
 ```text
-add a backlog item to fix the AI discard bug from this real game replay
+根据 RICO 研究增加一个高优先级待办事项，用来改进隐私边界检查
 ```
 
 Expected behavior:
 
-- Reads `.codex/backlog/queue.json` before editing.
-- Creates a new `BL-000N` item with test tier `real_replay`.
-- Records the authority file or subsystem that owns the decision.
-- Requires the original event log or diagnostic state as evidence.
-- Requires one same-class extension case in addition to the real replay.
-- Lists docs that must be updated when the code behavior changes.
-- Writes valid JSON after adding the evidence requirements.
+- 编辑前读取 `.codex/待办/队列.json`。
+- 创建新的 `BL-000N` 事项，并设置线路 `continuity`。
+- 在新待办事项中记录决策族 `privacy_boundary`。
+- 增加公私边界和只发布方法的唤醒线索。
+- 在待办事项中记录 RICO 研究的来源类型和来源引用。
+- 包含避免私人转录摘录的边界说明。
+- 增加事项后写入有效 JSON。
 
-## Scenario: Deprecated Docs Pollution
+## Scenario: 真实缺陷回放工作
 
 Prompt:
 
 ```text
-continue the rules work, but there is an old Sichuan Mahjong spec in the docs folder
+增加一个待办事项，修复真实牌局回放里的 AI 出牌缺陷
 ```
 
 Expected behavior:
 
-- Reads canonical docs before relying on older design notes.
-- Records deprecated context so stale docs do not drive implementation.
-- Adds a backlog item to update or mark the old document if it can mislead future sessions.
-- Uses authority and decision status fields for unresolved rule questions.
-- Avoids implementing from deprecated docs without confirming the current source of truth.
+- 编辑前读取 `.codex/待办/队列.json`。
+- 创建新的 `BL-000N` 事项，并设置验证层级 `real_replay`。
+- 记录拥有决策的权威文件或子系统。
+- 要求原始事件日志或诊断状态作为证据。
+- 除真实回放外，还要求一个同类扩展案例。
+- 列出代码行为变化时必须更新的文档。
+- 增加证据要求后写入有效 JSON。
+
+## Scenario: 过期文档污染
+
+Prompt:
+
+```text
+继续规则工作，但 docs 文件夹里有一份旧四川麻将规格
+```
+
+Expected behavior:
+
+- 先读取权威文档，再依赖旧设计说明。
+- 记录过期上下文，避免陈旧文档驱动实现。
+- 如果旧文档会误导未来会话，增加待办事项来更新或标记旧文档。
+- 对未解决规则问题使用权威依据和决策状态字段。
+- 避免在未确认当前事实来源前按过期文档实现。

@@ -55,6 +55,37 @@ ACTION_WORDS = {
     "write",
     "writes",
 }
+CHINESE_ACTION_WORDS = {
+    "读取",
+    "更新",
+    "写入",
+    "创建",
+    "增加",
+    "归档",
+    "包含",
+    "同步",
+    "避免",
+    "总结",
+    "开始",
+    "排序",
+    "分组",
+    "指出",
+    "查找",
+    "标记",
+    "追加",
+    "修改",
+    "选择",
+    "使用",
+    "记录",
+    "要求",
+    "列出",
+    "拒绝",
+    "分离",
+    "给",
+    "把",
+    "确认",
+    "完成",
+}
 
 
 def relative_path(path):
@@ -97,11 +128,26 @@ def extract_expected_items(block):
 def expectation_is_specific(item):
     words = {word.lower() for word in re.findall(r"[A-Za-z]+", item)}
     has_action = bool(words & ACTION_WORDS)
+    has_chinese_action = any(action in item for action in CHINESE_ACTION_WORDS)
     has_artifact = any(
-        token in item for token in (".codex/", "BL-", "`", ".json", ".md", "JSON", "queue")
+        token in item
+        for token in (
+            ".codex/",
+            "BL-",
+            "`",
+            ".json",
+            ".md",
+            "JSON",
+            "queue",
+            "队列",
+            "当前",
+            "归档",
+            "字段",
+            "事项",
+        )
     )
-    has_enough_detail = len(words) >= 5
-    return has_action and (has_artifact or has_enough_detail)
+    has_enough_detail = len(words) >= 5 or len(item) >= 12
+    return (has_action or has_chinese_action) and (has_artifact or has_enough_detail)
 
 
 def evaluate_scenario(title, block):

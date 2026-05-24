@@ -1,6 +1,6 @@
 # Conversation Brief
 
-## Origin
+## 来源
 
 The user wants to create first-version Codex skills named `handoff` and
 `backlog`.
@@ -23,8 +23,8 @@ The user agreed that the most practical landing model is:
 
 1. Install `handoff` and `backlog` skills.
 2. Add project-level continuity rules to `AGENTS.md`.
-3. Save recovery state in `.codex/handoff/current.md`.
-4. Save actionable pending work in `.codex/backlog/queue.json`.
+3. Save recovery state in `.codex/交接/当前.md`.
+4. Save actionable pending work in `.codex/待办/队列.json`.
 5. Use natural language triggers:
    - "continue previous work"
    - "save progress"

@@ -11,27 +11,27 @@ proves an item is done.
 
 The v0.2 queue can optionally carry RICO-style continuity metadata:
 
-- `lane`: broad work stream.
-- `decision_family`: reusable class of decision.
-- `cues`: short triggers that help select the right item.
-- `origin`: where the item came from.
-- `boundary`: what can be shared and what must stay private.
+- `线路`: broad work stream.
+- `决策族`: reusable class of decision.
+- `唤醒线索`: short triggers that help select the right item.
+- `来源信息`: where the item came from.
+- `边界说明`: what can be shared and what must stay private.
 
 The v0.3 queue can also carry real-engineering evidence metadata:
 
-- `decision_status`: confirmed, default, or needs_decision.
-- `authority`: source of truth for the item.
-- `evidence_required`: evidence that must exist before completion.
-- `test_tier`: smoke, regression, pressure, real_replay, or real_run.
-- `docs_to_update`: canonical docs that must be updated with behavior changes.
-- `real_case_required`: original real log/replay/diagnostic evidence required.
-- `extension_case_required`: one same-class expanded case required.
+- `决策状态`: confirmed, default, or needs_decision.
+- `权威依据`: source of truth for the item.
+- `所需证据`: evidence that must exist before completion.
+- `验证层级`: smoke, regression, pressure, real_replay, or real_run.
+- `需更新文档`: canonical docs that must be updated with behavior changes.
+- `需要真实案例`: original real log/replay/diagnostic evidence required.
+- `需要扩展案例`: one same-class expanded case required.
 
 ## State File
 
 Default project-local path:
 
-- Queue: `.codex/backlog/queue.json`
+- Queue: `.codex/待办/队列.json`
 
 If the project defines a different path in `AGENTS.md` or another project
 instruction file, follow the project instruction.
@@ -50,7 +50,7 @@ Optional helper:
 When the user asks to show the backlog, inspect pending work, decide what is
 next, continue previous work, or determine what remains:
 
-1. Read `.codex/backlog/queue.json`.
+1. Read `.codex/待办/队列.json`.
 2. Preserve existing item order unless sorting is only for the response.
 3. Treat `active` and `pending` items as runnable.
 4. Skip `blocked`, `deferred`, and `done` items when choosing next work unless
@@ -73,7 +73,7 @@ When adding, updating, blocking, deferring, reordering, or completing work:
 2. Update only the relevant items.
 3. Keep every item actionable: title, context, and acceptance must describe a
    finishable unit of work.
-4. Update the queue `updated_at` and each changed item `updated_at`.
+4. Update the queue `更新时间` and each changed item `更新时间`.
 5. Add optional lane, decision family, cues, origin, or boundary fields when
    they will help future recovery.
 6. Add authority, decision status, evidence requirements, test tier, docs to
@@ -121,4 +121,4 @@ Avoid:
   same-class extension case when those fields are required.
 - Using deprecated docs as implementation authority without confirming the
   current source of truth.
-- Letting a smoke test close work whose required `test_tier` is stronger.
+- Letting a smoke test close work whose required `验证层级` is stronger.

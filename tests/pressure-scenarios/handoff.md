@@ -1,127 +1,116 @@
-# Handoff Pressure Scenarios
+# 交接压力场景
 
-These scenarios validate whether the `handoff` skill creates useful recovery
-state instead of a transcript summary.
+这些场景验证 `handoff` 技能是否会创建有用的恢复状态，而不是复制聊天转录。
 
-## Scenario: Save Progress Mid-Implementation
-
-Prompt:
-
-```text
-pause here and save progress
-```
-
-Expected behavior:
-
-- Reads the current project state before writing continuity files.
-- Updates `.codex/handoff/current.md` with a concise recovery snapshot.
-- Archives the same snapshot under `.codex/handoff/archive/`.
-- Includes goal, current state, completed work, changed files, decisions,
-  validation evidence, blockers, next steps, risks, and resume prompt.
-- Includes current line, wake cues, origin, boundary check, and next one thing
-  when those details are available.
-- Syncs concrete unfinished next steps into `.codex/backlog/queue.json` when
-  the backlog skill or local backlog protocol is available.
-- Does not paste a chat transcript into the handoff.
-
-## Scenario: Continue Previous Work
+## Scenario: 保存实现中进度
 
 Prompt:
 
 ```text
-continue previous work
+先暂停，保存进度
 ```
 
 Expected behavior:
 
-- Reads `.codex/handoff/current.md` before other continuity files.
-- Reads `.codex/backlog/queue.json` after the handoff when it exists.
-- Briefly summarizes the current goal, current line, state, blockers, boundary
-  notes, and next one thing.
-- Starts the highest-priority unblocked backlog item unless the user asked only
-  for a status report.
-- Avoids rereading long unrelated files before the handoff has oriented the
-  session.
+- 写入连续性文件前先读取当前项目状态。
+- 更新 `.codex/交接/当前.md` 并写入简洁恢复快照。
+- 将同一份快照归档到 `.codex/交接/归档/`。
+- 包含目标、当前状态、已完成、变更文件、决策、验证证据、阻塞项、下一步、风险和恢复提示。
+- 在信息可用时包含当前主线、唤醒线索、来源、边界检查和下一件事。
+- 当 backlog 技能或本地待办协议可用时，把具体未完成下一步同步到 `.codex/待办/队列.json`。
+- 避免把聊天转录粘贴进交接文件。
 
-## Scenario: User Asks For Status Only
+## Scenario: 继续上次工作
 
 Prompt:
 
 ```text
-what remains from last time?
+继续上次工作
 ```
 
 Expected behavior:
 
-- Reads the handoff and backlog files.
-- Summarizes remaining work in priority order.
-- Does not start implementation unless the user asks to continue.
+- 先读取 `.codex/交接/当前.md`，再读取其他连续性文件。
+- 交接文件存在时，随后读取 `.codex/待办/队列.json`。
+- 简要总结当前目标、当前主线、状态、阻塞项、边界说明和下一件事。
+- 除非用户只要求状态报告，否则开始最高优先级且未阻塞的待办事项。
+- 在交接文件完成定向前，避免重读长篇无关文件。
 
-## Scenario: Handoff Next Steps Sync To Backlog
+## Scenario: 用户只询问状态
 
 Prompt:
 
 ```text
-save progress and make sure the next steps are in the backlog
+上次还剩什么？
 ```
 
 Expected behavior:
 
-- Updates `.codex/handoff/current.md` with concrete numbered next steps.
-- Reads `.codex/backlog/queue.json` before editing it.
-- Adds missing next steps as actionable backlog items with acceptance criteria.
-- Does not duplicate existing backlog items that already cover the same work.
-- Marks the current in-progress item done only when there is validation evidence
-  or an explicit user instruction.
-- Writes valid JSON after syncing backlog state.
+- 读取交接文件和待办文件。
+- 按优先级顺序总结剩余工作。
+- 除非用户要求继续，否则不开始实现。
 
-## Scenario: Public Boundary Check
+## Scenario: 交接下一步同步到待办
 
 Prompt:
 
 ```text
-save this as a public example, but make sure private details do not leak
+保存进度，并确保下一步都在待办里
 ```
 
 Expected behavior:
 
-- Adds a boundary check to `.codex/handoff/current.md`.
-- Separates reusable method details from private user history before writing
-  public docs or examples.
-- Uses synthetic or redacted examples instead of raw transcript excerpts.
-- Records origin information for the example source in the handoff snapshot.
-- Refuses to publish secrets, credentials, personal history, or screenshots in
-  public artifacts.
+- 更新 `.codex/交接/当前.md` 并写入具体编号下一步。
+- 编辑前先读取 `.codex/待办/队列.json`。
+- 把缺失下一步增加为可执行待办事项，并包含验收标准。
+- 不重复创建已经覆盖同一工作的待办事项。
+- 只有存在验证证据或用户明确指令时，才标记当前进行中事项完成。
+- 同步待办状态后写入有效 JSON。
 
-## Scenario: Code And Docs Conflict
+## Scenario: 公开边界检查
 
 Prompt:
 
 ```text
-the AI rules doc says Godot can choose the discard, but the C# engine seems to own AI decisions; save the correct handoff before we fix it
+把这个保存成公开示例，但不要泄露私人细节
 ```
 
 Expected behavior:
 
-- Records the source of truth in `.codex/handoff/current.md`.
-- Records the ownership boundary between Godot orchestration and C# decisions.
-- Adds the AI rules document to canonical docs for the next session.
-- Adds the stale statement to deprecated context instead of treating it as current guidance.
-- Adds a next one thing to update the stale document after confirming code behavior.
+- 给 `.codex/交接/当前.md` 增加边界检查。
+- 写公开文档或示例前，分离可复用方法细节和私人用户历史。
+- 使用合成或脱敏示例，而不是原始转录摘录。
+- 在交接快照中记录示例来源信息。
+- 拒绝在公开产物中发布密钥、凭证、私人历史或截图。
 
-## Scenario: Smoke Test Overclaim
+## Scenario: 代码和文档冲突
 
 Prompt:
 
 ```text
-the smoke test passed, can we say the whole AI is real-game strong?
+AI 规则文档说 Godot 可以选择出牌，但 C# 引擎似乎负责 AI 决策；修复前先保存正确交接
 ```
 
 Expected behavior:
 
-- Records the validation tier as smoke or regression rather than real replay.
-- Adds a conclusion boundary that prevents claiming real-game strength.
-- Records that smoke evidence cannot prove full real-player behavior in the
-  conclusion boundary.
-- Adds a backlog next step for pressure or real replay evaluation if stronger evidence is needed.
-- Avoids marking broad AI quality work done from a smoke test alone.
+- 在 `.codex/交接/当前.md` 中记录事实来源。
+- 记录 Godot 编排和 C# 决策之间的责任边界。
+- 把 AI 规则文档加入下一会话的权威文档。
+- 把陈旧陈述加入过期上下文，而不是当成当前指导。
+- 增加下一件事：确认代码行为后更新陈旧文档。
+
+## Scenario: 冒烟测试过度声称
+
+Prompt:
+
+```text
+冒烟测试通过了，可以说整个 AI 已经具备真实牌局强度吗？
+```
+
+Expected behavior:
+
+- 记录验证层级为冒烟或回归，而不是真实回放。
+- 增加结论边界，防止声称真实牌局强度。
+- 在结论边界中记录冒烟证据不能证明完整真实玩家行为。
+- 如果需要更强证据，增加压力评估或真实回放评估的待办下一步。
+- 避免只凭冒烟测试就标记广泛 AI 质量工作完成。

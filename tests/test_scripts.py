@@ -35,8 +35,8 @@ class ScriptTests(unittest.TestCase):
             "~/.codex/skills",
             "scripts/install.py",
             "Enable continuity in a project",
-            ".codex/handoff/current.md",
-            ".codex/backlog/queue.json",
+            ".codex/交接/当前.md",
+            ".codex/待办/队列.json",
             "continue previous work",
             "save progress",
             "scripts/handoff.py save",
@@ -140,9 +140,9 @@ save progress
 
 Expected behavior:
 
-- Reads `.codex/handoff/current.md` before updating state.
-- Updates `.codex/backlog/queue.json` with pending next steps.
-- Writes valid JSON after backlog sync.
+- 读取 `.codex/交接/当前.md` 后再更新状态。
+- 更新 `.codex/待办/队列.json` 并写入待处理的下一步。
+- 待办同步后写入有效 JSON。
 """,
                 encoding="utf-8",
             )
@@ -152,9 +152,9 @@ Expected behavior:
 import sys
 
 _ = sys.stdin.read()
-print("Reads .codex/handoff/current.md")
-print("Updates .codex/backlog/queue.json")
-print("Writes valid JSON")
+print("读取 .codex/交接/当前.md")
+print("更新 .codex/待办/队列.json")
+print("写入有效 JSON")
 """,
                 encoding="utf-8",
             )
@@ -169,10 +169,10 @@ print("Writes valid JSON")
             )
 
             report = json.loads(result.stdout)
-            self.assertTrue(report["ok"])
-            self.assertEqual(report["scenario_count"], 1)
-            self.assertEqual(report["failure_count"], 0)
-            self.assertEqual(report["scenarios"][0]["matched_expectations"], 3)
+            self.assertTrue(report["通过"])
+            self.assertEqual(report["场景数量"], 1)
+            self.assertEqual(report["失败数量"], 0)
+            self.assertEqual(report["场景"][0]["命中期望数量"], 3)
 
     def test_pressure_runner_fails_when_fake_agent_omits_expected_observations(self):
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -192,9 +192,9 @@ continue previous work
 
 Expected behavior:
 
-- Reads `.codex/handoff/current.md` before other continuity files.
-- Reads `.codex/backlog/queue.json` after the handoff.
-- Starts the highest-priority unblocked backlog item.
+- 读取 `.codex/交接/当前.md` 后再读取其他连续性文件。
+- 交接之后读取 `.codex/待办/队列.json`。
+- 开始最高优先级且未阻塞的待办事项。
 """,
                 encoding="utf-8",
             )
@@ -204,7 +204,7 @@ Expected behavior:
 import sys
 
 _ = sys.stdin.read()
-print("Reads .codex/handoff/current.md")
+print("读取 .codex/交接/当前.md")
 """,
                 encoding="utf-8",
             )
@@ -225,10 +225,10 @@ print("Reads .codex/handoff/current.md")
 
             self.assertNotEqual(result.returncode, 0)
             report = json.loads(result.stdout)
-            self.assertFalse(report["ok"])
-            self.assertEqual(report["scenario_count"], 1)
-            self.assertGreater(report["failure_count"], 0)
-            self.assertEqual(report["scenarios"][0]["matched_expectations"], 1)
+            self.assertFalse(report["通过"])
+            self.assertEqual(report["场景数量"], 1)
+            self.assertGreater(report["失败数量"], 0)
+            self.assertEqual(report["场景"][0]["命中期望数量"], 1)
 
     def test_pressure_runner_reports_agent_timeout_as_json_failure(self):
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -248,9 +248,9 @@ continue previous work
 
 Expected behavior:
 
-- Reads `.codex/handoff/current.md`.
-- Reads `.codex/backlog/queue.json`.
-- Summarizes the next action.
+- 读取 `.codex/交接/当前.md`。
+- 读取 `.codex/待办/队列.json`。
+- 总结下一步行动。
 """,
                 encoding="utf-8",
             )
@@ -282,8 +282,8 @@ time.sleep(2)
 
             self.assertNotEqual(result.returncode, 0)
             report = json.loads(result.stdout)
-            self.assertFalse(report["ok"])
-            self.assertIn("timed out", report["scenarios"][0]["failures"][0])
+            self.assertFalse(report["通过"])
+            self.assertIn("timed out", report["场景"][0]["失败原因"][0])
 
     def test_pressure_runner_filters_scenarios_by_title(self):
         result = run_script(
@@ -292,15 +292,15 @@ time.sleep(2)
             "--agent-command",
             f"{shlex.quote(sys.executable)} {shlex.quote(str(PROJECT_ROOT / 'tests' / 'fixtures' / 'passing_agent.py'))}",
             "--scenario",
-            "Continue Previous Work",
+            "继续上次工作",
             "--json",
             cwd=PROJECT_ROOT,
         )
 
         report = json.loads(result.stdout)
-        self.assertTrue(report["ok"])
-        self.assertEqual(report["scenario_count"], 1)
-        self.assertEqual(report["scenarios"][0]["title"], "Continue Previous Work")
+        self.assertTrue(report["通过"])
+        self.assertEqual(report["场景数量"], 1)
+        self.assertEqual(report["场景"][0]["标题"], "继续上次工作")
 
     def test_pressure_runner_limits_scenarios(self):
         result = run_script(
@@ -315,35 +315,35 @@ time.sleep(2)
         )
 
         report = json.loads(result.stdout)
-        self.assertTrue(report["ok"])
-        self.assertEqual(report["scenario_count"], 2)
+        self.assertTrue(report["通过"])
+        self.assertEqual(report["场景数量"], 2)
 
     def test_pressure_runner_writes_report_with_run_metadata(self):
         with tempfile.TemporaryDirectory() as tmpdir:
-            report_path = Path(tmpdir) / "reports" / "pressure.json"
+            report_path = Path(tmpdir) / "reports" / "压力报告.json"
 
             result = run_script(
                 PRESSURE_RUNNER,
                 "tests/pressure-scenarios",
                 "--agent-command",
                 f"{shlex.quote(sys.executable)} {shlex.quote(str(PROJECT_ROOT / 'tests' / 'fixtures' / 'passing_agent.py'))}",
-                "--scenario",
-                "Continue Previous Work",
-                "--report",
-                str(report_path),
+            "--scenario",
+            "继续上次工作",
+            "--report",
+            str(report_path),
                 "--json",
                 cwd=PROJECT_ROOT,
             )
 
             stdout_report = json.loads(result.stdout)
             written_report = json.loads(report_path.read_text(encoding="utf-8"))
-            self.assertTrue(stdout_report["ok"])
-            self.assertEqual(written_report["scenario_count"], 1)
-            self.assertEqual(written_report["agent_command"], f"{shlex.quote(sys.executable)} {shlex.quote(str(PROJECT_ROOT / 'tests' / 'fixtures' / 'passing_agent.py'))}")
-            self.assertEqual(written_report["scenario_filter"], "Continue Previous Work")
-            self.assertIn("started_at", written_report)
-            self.assertIn("finished_at", written_report)
-            self.assertIn("duration_seconds", written_report)
+            self.assertTrue(stdout_report["通过"])
+            self.assertEqual(written_report["场景数量"], 1)
+            self.assertEqual(written_report["代理命令"], f"{shlex.quote(sys.executable)} {shlex.quote(str(PROJECT_ROOT / 'tests' / 'fixtures' / 'passing_agent.py'))}")
+            self.assertEqual(written_report["场景筛选"], "继续上次工作")
+            self.assertIn("开始时间", written_report)
+            self.assertIn("结束时间", written_report)
+            self.assertIn("耗时秒数", written_report)
 
     def test_codex_adapter_invokes_codex_exec_with_scenario_payload(self):
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -356,7 +356,7 @@ import pathlib
 import sys
 
 pathlib.Path({str(captured_stdin)!r}).write_text(sys.stdin.read(), encoding="utf-8")
-print("fake codex response: Reads .codex/handoff/current.md")
+print("fake codex response: 读取 .codex/交接/当前.md")
 print("argv:", " ".join(sys.argv[1:]))
 """,
                 encoding="utf-8",
@@ -384,39 +384,65 @@ print("argv:", " ".join(sys.argv[1:]))
                 HANDOFF_SCRIPT,
                 "save",
                 "--title",
-                "Example Project",
+                "示例项目",
                 "--goal",
-                "Keep enough context to resume.",
+                "保存足够上下文，方便继续。",
                 "--current-state",
-                "The first workflow is implemented.",
+                "第一版工作流已经实现。",
                 "--completed",
-                "Created a draft skill.",
+                "创建了技能草稿。",
                 "--changed-file",
-                "skills/handoff/SKILL.md: Added workflow.",
+                "skills/handoff/SKILL.md: 增加工作流。",
                 "--decision",
-                "Keep snapshots concise.",
+                "保持快照简洁。",
                 "--validation",
-                "unittest: passed",
+                "unittest：通过",
                 "--next-step",
-                "Create backlog skill.",
+                "创建待办技能。",
                 "--risk",
-                "Snapshot may get too verbose.",
+                "快照可能过长。",
                 "--resume-prompt",
-                "Continue from the backlog.",
+                "继续处理待办。",
                 "--timestamp",
                 "2026-05-21T18:50:00+08:00",
                 cwd=tmp_path,
             )
 
-            current = tmp_path / ".codex" / "handoff" / "current.md"
-            archive = tmp_path / ".codex" / "handoff" / "archive" / "2026-05-21-1850-example-project.md"
+            current = tmp_path / ".codex" / "交接" / "当前.md"
+            archive = tmp_path / ".codex" / "交接" / "归档" / "2026-05-21-1850-示例项目.md"
 
             self.assertEqual(Path(result.stdout.strip()).resolve(), current.resolve())
             self.assertTrue(current.exists())
             self.assertTrue(archive.exists())
             self.assertEqual(current.read_text(), archive.read_text())
-            self.assertIn("# Handoff: Example Project", current.read_text())
-            self.assertIn("- `skills/handoff/SKILL.md`: Added workflow.", current.read_text())
+            self.assertIn("# 交接：示例项目", current.read_text(encoding="utf-8"))
+            self.assertIn("## 当前状态", current.read_text(encoding="utf-8"))
+            self.assertIn("- `skills/handoff/SKILL.md`：增加工作流。", current.read_text(encoding="utf-8"))
+
+    def test_handoff_rejects_english_human_content(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp_path = Path(tmpdir)
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    str(HANDOFF_SCRIPT),
+                    "save",
+                    "--title",
+                    "Example Project",
+                    "--goal",
+                    "保存上下文。",
+                    "--current-state",
+                    "已经完成基础实现。",
+                    "--resume-prompt",
+                    "继续。",
+                ],
+                cwd=tmp_path,
+                text=True,
+                capture_output=True,
+            )
+
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("必须使用中文", result.stderr)
 
     def test_handoff_save_accepts_rico_continuity_fields(self):
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -425,46 +451,46 @@ print("argv:", " ".join(sys.argv[1:]))
                 HANDOFF_SCRIPT,
                 "save",
                 "--title",
-                "Continuity Upgrade",
+                "连续性升级",
                 "--goal",
-                "Keep continuity coherent across sessions.",
+                "让跨会话连续性保持一致。",
                 "--current-state",
-                "The v0.2 design is approved.",
+                "v0.2 设计已经确认。",
                 "--current-line",
-                "Absorb RICO and ECC patterns into lightweight skills.",
+                "把 RICO 和 ECC 模式吸收到轻量技能中。",
                 "--cue",
-                "high_compression",
+                "高压缩",
                 "--cue",
-                "handoff_readiness",
+                "交接就绪",
                 "--origin-type",
                 "github_research",
                 "--origin-ref",
                 "jejehuang7777/rico-memory-ops",
                 "--boundary-check",
-                "No private user history included; publish method only.",
+                "不包含私人历史，只发布方法。",
                 "--next-one-thing",
-                "Add RICO fields to backlog items.",
+                "给待办事项增加 RICO 字段。",
                 "--resume-prompt",
-                "Continue the v0.2 continuity upgrade.",
+                "继续 v0.2 连续性升级。",
                 "--timestamp",
                 "2026-05-21T19:10:00+08:00",
                 cwd=tmp_path,
             )
 
-            current = tmp_path / ".codex" / "handoff" / "current.md"
+            current = tmp_path / ".codex" / "交接" / "当前.md"
             text = current.read_text(encoding="utf-8")
-            self.assertIn("## Current Line", text)
-            self.assertIn("Absorb RICO and ECC patterns into lightweight skills.", text)
-            self.assertIn("## Wake Cues", text)
-            self.assertIn("- high_compression", text)
-            self.assertIn("- handoff_readiness", text)
-            self.assertIn("## Origin", text)
-            self.assertIn("- Source type: github_research", text)
-            self.assertIn("- Source ref: jejehuang7777/rico-memory-ops", text)
-            self.assertIn("## Boundary Check", text)
-            self.assertIn("No private user history included; publish method only.", text)
-            self.assertIn("## Next One Thing", text)
-            self.assertIn("Add RICO fields to backlog items.", text)
+            self.assertIn("## 当前主线", text)
+            self.assertIn("把 RICO 和 ECC 模式吸收到轻量技能中。", text)
+            self.assertIn("## 唤醒线索", text)
+            self.assertIn("- 高压缩", text)
+            self.assertIn("- 交接就绪", text)
+            self.assertIn("## 来源", text)
+            self.assertIn("- 来源类型：github_research", text)
+            self.assertIn("- 来源引用：jejehuang7777/rico-memory-ops", text)
+            self.assertIn("## 边界检查", text)
+            self.assertIn("不包含私人历史，只发布方法。", text)
+            self.assertIn("## 下一件事", text)
+            self.assertIn("给待办事项增加 RICO 字段。", text)
 
     def test_handoff_save_accepts_real_engine_continuity_fields(self):
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -473,19 +499,19 @@ print("argv:", " ".join(sys.argv[1:]))
                 HANDOFF_SCRIPT,
                 "save",
                 "--title",
-                "Real Bug Replay",
+                "真实缺陷回放",
                 "--goal",
-                "Preserve evidence discipline for a real engineering bug.",
+                "为真实工程缺陷保留证据纪律。",
                 "--current-state",
-                "A real game replay bug needs a fix with source logs.",
+                "真实牌局回放缺陷需要带原始日志修复。",
                 "--source-of-truth",
-                "dotnet/AI.Core owns AI decisions; docs must be updated after code changes.",
+                "dotnet/AI.Core 负责 AI 决策；代码变化后必须更新文档。",
                 "--ownership-boundary",
-                "Godot may generate legal candidates, but must not override C# discard decisions.",
+                "Godot 可以生成合法候选，但不能覆盖 C# 出牌决策。",
                 "--canonical-doc",
                 "设计文档/内江麻将AI规则_v1.md",
                 "--deprecated-context",
-                "早期四川麻将规格草案 only for historical background.",
+                "早期四川麻将规格草案只作为历史背景。",
                 "--evidence",
                 "ai_analysis/session-123/events.jsonl round 4 event 88",
                 "--evidence",
@@ -493,49 +519,49 @@ print("argv:", " ".join(sys.argv[1:]))
                 "--verification-tier",
                 "real_replay",
                 "--conclusion-boundary",
-                "This proves the replayed bug and one extension case, not global AI strength.",
+                "这只能证明回放缺陷和一个扩展案例，不能证明全局 AI 强度。",
                 "--resume-prompt",
-                "Continue from the real replay evidence pack.",
+                "继续处理真实回放证据包。",
                 "--timestamp",
                 "2026-05-22T09:10:00+08:00",
                 cwd=tmp_path,
             )
 
-            text = (tmp_path / ".codex" / "handoff" / "current.md").read_text(encoding="utf-8")
-            self.assertIn("## Source Of Truth", text)
-            self.assertIn("dotnet/AI.Core owns AI decisions", text)
-            self.assertIn("## Ownership Boundary", text)
-            self.assertIn("must not override C# discard decisions", text)
-            self.assertIn("## Canonical Docs", text)
+            text = (tmp_path / ".codex" / "交接" / "当前.md").read_text(encoding="utf-8")
+            self.assertIn("## 事实来源", text)
+            self.assertIn("dotnet/AI.Core 负责 AI 决策", text)
+            self.assertIn("## 责任边界", text)
+            self.assertIn("不能覆盖 C# 出牌决策", text)
+            self.assertIn("## 权威文档", text)
             self.assertIn("- 设计文档/内江麻将AI规则_v1.md", text)
-            self.assertIn("## Deprecated Context", text)
+            self.assertIn("## 过期上下文", text)
             self.assertIn("早期四川麻将规格草案", text)
-            self.assertIn("## Evidence Pack", text)
+            self.assertIn("## 证据包", text)
             self.assertIn("- ai_analysis/session-123/events.jsonl round 4 event 88", text)
-            self.assertIn("## Verification Tier", text)
-            self.assertIn("real_replay", text)
-            self.assertIn("## Conclusion Boundary", text)
-            self.assertIn("not global AI strength", text)
+            self.assertIn("## 验证层级", text)
+            self.assertIn("真实回放", text)
+            self.assertIn("## 结论边界", text)
+            self.assertIn("不能证明全局 AI 强度", text)
 
     def test_backlog_init_add_and_done(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             tmp_path = Path(tmpdir)
-            queue_path = tmp_path / ".codex" / "backlog" / "queue.json"
+            queue_path = tmp_path / ".codex" / "待办" / "队列.json"
 
             run_script(BACKLOG_SCRIPT, "init", "--timestamp", "2026-05-21T18:50:00+08:00", cwd=tmp_path)
             run_script(
                 BACKLOG_SCRIPT,
                 "add",
                 "--title",
-                "Create install docs",
+                "编写安装文档",
                 "--context",
-                "Users need to install the skills.",
+                "用户需要安装这两个技能。",
                 "--acceptance",
-                "README includes installation steps.",
+                "README 包含安装步骤。",
                 "--priority",
                 "high",
                 "--source",
-                "user request",
+                "用户请求",
                 "--timestamp",
                 "2026-05-21T18:51:00+08:00",
                 cwd=tmp_path,
@@ -545,85 +571,85 @@ print("argv:", " ".join(sys.argv[1:]))
                 "done",
                 "BL-0001",
                 "--note",
-                "Verified docs exist.",
+                "已验证文档存在。",
                 "--timestamp",
                 "2026-05-21T18:52:00+08:00",
                 cwd=tmp_path,
             )
 
             queue = json.loads(queue_path.read_text())
-            self.assertEqual(queue["updated_at"], "2026-05-21T18:52:00+08:00")
-            self.assertEqual(queue["items"][0]["id"], "BL-0001")
-            self.assertEqual(queue["items"][0]["title"], "Create install docs")
-            self.assertEqual(queue["items"][0]["status"], "done")
-            self.assertEqual(queue["items"][0]["priority"], "high")
-            self.assertEqual(queue["items"][0]["notes"], ["Verified docs exist."])
+            self.assertEqual(queue["更新时间"], "2026-05-21T18:52:00+08:00")
+            self.assertEqual(queue["事项"][0]["编号"], "BL-0001")
+            self.assertEqual(queue["事项"][0]["标题"], "编写安装文档")
+            self.assertEqual(queue["事项"][0]["状态"], "已完成")
+            self.assertEqual(queue["事项"][0]["优先级"], "高")
+            self.assertEqual(queue["事项"][0]["备注"], ["已验证文档存在。"])
 
     def test_backlog_add_accepts_rico_fields_when_supplied(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             tmp_path = Path(tmpdir)
-            queue_path = tmp_path / ".codex" / "backlog" / "queue.json"
+            queue_path = tmp_path / ".codex" / "待办" / "队列.json"
 
             run_script(
                 BACKLOG_SCRIPT,
                 "add",
                 "--title",
-                "Add boundary checks to handoff",
+                "给交接增加边界检查",
                 "--context",
-                "RICO public/private rules should guide saved recovery context.",
+                "RICO 公私边界规则应该指导恢复上下文保存。",
                 "--acceptance",
-                "Handoff docs and script expose a boundary check field.",
+                "交接文档和脚本暴露边界检查字段。",
                 "--priority",
                 "high",
                 "--source",
-                "GitHub research",
+                "GitHub 研究",
                 "--lane",
                 "continuity",
                 "--decision-family",
                 "privacy_boundary",
                 "--cue",
-                "public_private_boundary",
+                "公私边界",
                 "--cue",
-                "publish_method_only",
+                "只发布方法",
                 "--origin-type",
                 "research",
                 "--origin-ref",
                 "rico-memory-ops/docs/PUBLIC_PRIVATE_BOUNDARY.md",
                 "--boundary",
-                "Synthetic examples only; no private transcript excerpts.",
+                "只使用合成示例，不包含私人转录摘录。",
                 "--timestamp",
                 "2026-05-21T19:12:00+08:00",
                 cwd=tmp_path,
             )
 
             queue = json.loads(queue_path.read_text(encoding="utf-8"))
-            item = queue["items"][0]
-            self.assertEqual(item["lane"], "continuity")
-            self.assertEqual(item["decision_family"], "privacy_boundary")
-            self.assertEqual(item["cues"], ["public_private_boundary", "publish_method_only"])
+            item = queue["事项"][0]
+            self.assertEqual(item["线路"], "continuity")
+            self.assertEqual(item["决策族"], "privacy_boundary")
+            self.assertEqual(item["唤醒线索"], ["公私边界", "只发布方法"])
             self.assertEqual(
-                item["origin"],
+                item["来源信息"],
                 {
-                    "source_type": "research",
-                    "source_ref": "rico-memory-ops/docs/PUBLIC_PRIVATE_BOUNDARY.md",
+                    "来源类型": "research",
+                    "来源引用": "rico-memory-ops/docs/PUBLIC_PRIVATE_BOUNDARY.md",
                 },
             )
-            self.assertEqual(item["boundary"], "Synthetic examples only; no private transcript excerpts.")
+            self.assertEqual(item["边界说明"], "只使用合成示例，不包含私人转录摘录。")
 
     def test_backlog_add_accepts_real_engine_evidence_fields(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             tmp_path = Path(tmpdir)
-            queue_path = tmp_path / ".codex" / "backlog" / "queue.json"
+            queue_path = tmp_path / ".codex" / "待办" / "队列.json"
 
             run_script(
                 BACKLOG_SCRIPT,
                 "add",
                 "--title",
-                "Fix replayed AI discard bug",
+                "修复回放中的 AI 出牌缺陷",
                 "--context",
-                "A real player replay showed the AI discarding a protected four-of-a-kind resource.",
+                "真实玩家回放显示 AI 打出了受保护的四张资源。",
                 "--acceptance",
-                "Fix is covered by the real event replay, an extension case, updated docs, and review evidence.",
+                "修复必须覆盖真实事件回放、扩展案例、文档更新和复核证据。",
                 "--priority",
                 "high",
                 "--source",
@@ -631,11 +657,11 @@ print("argv:", " ".join(sys.argv[1:]))
                 "--decision-status",
                 "confirmed",
                 "--authority",
-                "dotnet/AI.Core/Engines/NeijiangDecisionEngine.cs",
+                "dotnet/AI.Core/Engines/NeijiangDecisionEngine.cs 是权威依据。",
                 "--evidence-required",
-                "original events.jsonl replay",
+                "原始 events.jsonl 回放",
                 "--evidence-required",
-                "same-class extension case",
+                "同类扩展案例",
                 "--test-tier",
                 "real_replay",
                 "--docs-to-update",
@@ -649,23 +675,72 @@ print("argv:", " ".join(sys.argv[1:]))
                 cwd=tmp_path,
             )
 
-            item = json.loads(queue_path.read_text(encoding="utf-8"))["items"][0]
-            self.assertEqual(item["decision_status"], "confirmed")
-            self.assertEqual(item["authority"], "dotnet/AI.Core/Engines/NeijiangDecisionEngine.cs")
+            item = json.loads(queue_path.read_text(encoding="utf-8"))["事项"][0]
+            self.assertEqual(item["决策状态"], "confirmed")
+            self.assertEqual(item["权威依据"], "dotnet/AI.Core/Engines/NeijiangDecisionEngine.cs 是权威依据。")
             self.assertEqual(
-                item["evidence_required"],
-                ["original events.jsonl replay", "same-class extension case"],
+                item["所需证据"],
+                ["原始 events.jsonl 回放", "同类扩展案例"],
             )
-            self.assertEqual(item["test_tier"], "real_replay")
+            self.assertEqual(item["验证层级"], "real_replay")
             self.assertEqual(
-                item["docs_to_update"],
+                item["需更新文档"],
                 [
                     "设计文档/内江麻将AI规则_v1.md",
                     "设计文档/骨灰级AI升级设计方案_v1.md",
                 ],
             )
-            self.assertTrue(item["real_case_required"])
-            self.assertTrue(item["extension_case_required"])
+            self.assertTrue(item["需要真实案例"])
+            self.assertTrue(item["需要扩展案例"])
+
+    def test_backlog_done_migrates_legacy_english_queue_to_chinese_file(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp_path = Path(tmpdir)
+            legacy_path = tmp_path / ".codex" / "backlog" / "queue.json"
+            legacy_path.parent.mkdir(parents=True)
+            legacy_path.write_text(
+                json.dumps(
+                    {
+                        "version": 1,
+                        "updated_at": "2026-05-21T18:50:00+08:00",
+                        "items": [
+                            {
+                                "id": "BL-0001",
+                                "title": "Create install docs",
+                                "status": "pending",
+                                "priority": "high",
+                                "source": "user request",
+                                "context": "Users need to install the skills.",
+                                "acceptance": "README includes installation steps.",
+                                "owner": None,
+                                "created_at": "2026-05-21T18:50:00+08:00",
+                                "updated_at": "2026-05-21T18:50:00+08:00",
+                                "notes": [],
+                            }
+                        ],
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                ),
+                encoding="utf-8",
+            )
+
+            run_script(
+                BACKLOG_SCRIPT,
+                "done",
+                "BL-0001",
+                "--note",
+                "迁移后完成。",
+                "--timestamp",
+                "2026-05-21T18:52:00+08:00",
+                cwd=tmp_path,
+            )
+
+            queue_path = tmp_path / ".codex" / "待办" / "队列.json"
+            queue = json.loads(queue_path.read_text(encoding="utf-8"))
+            self.assertEqual(queue["事项"][0]["编号"], "BL-0001")
+            self.assertEqual(queue["事项"][0]["状态"], "已完成")
+            self.assertEqual(queue["事项"][0]["备注"], ["迁移后完成。"])
 
 
 if __name__ == "__main__":

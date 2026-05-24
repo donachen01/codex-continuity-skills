@@ -11,29 +11,29 @@ transcript.
 
 The v0.2 format borrows the useful part of RICO-style continuity:
 
-- `Current Line`: the active thread to wake first.
-- `Wake Cues`: short triggers that explain when this snapshot matters.
-- `Origin`: where the snapshot or decision came from.
-- `Boundary Check`: what can be shared and what must stay private.
-- `Next One Thing`: the smallest concrete action for the next session.
+- `当前主线`: the active thread to wake first.
+- `唤醒线索`: short triggers that explain when this snapshot matters.
+- `来源`: where the snapshot or decision came from.
+- `边界检查`: what can be shared and what must stay private.
+- `下一件事`: the smallest concrete action for the next session.
 
 The v0.3 format adds real-engineering continuity discipline:
 
-- `Source Of Truth`: what wins when code, docs, tests, or memory disagree.
-- `Ownership Boundary`: which layer owns which behavior.
-- `Canonical Docs`: current documents to read first.
-- `Deprecated Context`: stale docs or old assumptions that should not drive work.
-- `Evidence Pack`: real logs, replay data, diagnostic state, reports, and commands.
-- `Verification Tier`: not run, static check, smoke, regression, pressure, real
+- `事实来源`: what wins when code, docs, tests, or memory disagree.
+- `责任边界`: which layer owns which behavior.
+- `权威文档`: current documents to read first.
+- `过期上下文`: stale docs or old assumptions that should not drive work.
+- `证据包`: real logs, replay data, diagnostic state, reports, and commands.
+- `验证层级`: not run, static check, smoke, regression, pressure, real
   replay, or real run.
-- `Conclusion Boundary`: what the evidence proves and what it does not prove.
+- `结论边界`: what the evidence proves and what it does not prove.
 
 ## State Files
 
 Default project-local paths:
 
-- Current snapshot: `.codex/handoff/current.md`
-- Archive snapshots: `.codex/handoff/archive/YYYY-MM-DD-HHMM-<slug>.md`
+- Current snapshot: `.codex/交接/当前.md`
+- Archive snapshots: `.codex/交接/归档/YYYY-MM-DD-HHMM-<slug>.md`
 
 If the project defines different continuity paths in `AGENTS.md` or another
 project instruction file, follow the project instruction.
@@ -44,7 +44,7 @@ handoff.
 
 Optional helper:
 
-- `scripts/handoff.py save`: writes `current.md` and a timestamped archive.
+- `scripts/handoff.py save`: writes `当前.md` and a timestamped archive.
   Run `python3 scripts/handoff.py save --help` from the skill directory or pass
   the script path from a project root.
 
@@ -55,7 +55,7 @@ or determine what remains:
 
 1. Read project instructions first if they are already in context or easy to
    locate.
-2. Read `.codex/handoff/current.md` before reading other continuity state.
+2. Read `.codex/交接/当前.md` before reading other continuity state.
 3. If a backlog file exists, read it after the handoff.
 4. Wake only the bounded context needed for the current cue; do not reload long
    archives by default.
@@ -74,8 +74,8 @@ When the user asks to pause, stop, save progress, hand off, end the session, or
 preserve context:
 
 1. Inspect the current workspace state relevant to the task.
-2. Write `.codex/handoff/current.md` using the v0.1 snapshot format.
-3. Archive the same snapshot under `.codex/handoff/archive/`.
+2. Write `.codex/交接/当前.md` using the v0.1 snapshot format.
+3. Archive the same snapshot under `.codex/交接/归档/`.
 4. Record validation evidence exactly as it stands, including commands not run.
 5. Add wake cues and origin when they will help a future session load the right
    context.
